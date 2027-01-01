@@ -13,7 +13,6 @@ export default function Page() {
     <Shell lang="en" other="/privacidad">
       <div className="wrap">
         <header className="page-head">
-          <p className="eyebrow">Legal</p>
           <h1>Privacy</h1>
         </header>
         <div className="prose" style={{ paddingBottom: 100 }}>

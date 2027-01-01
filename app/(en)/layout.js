@@ -18,7 +18,6 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
         {children}
-        <div className="progress" aria-hidden="true"><i /></div>
         <Reveal />
         <Active />
       </body>

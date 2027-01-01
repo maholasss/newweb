@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import { BRANDS, CATS, bySlug } from '@/lib/brands';
+import { CLIENTES, CATS, bySlug } from '@/lib/brands';
 import { LOGOS } from '@/lib/logos';
-import { T, ROUTES, EMAIL, IG, TIKTOK, YOUTUBE, FACEBOOK, CREDIT, CREDIT_ES, CREDIT_IG } from '@/lib/site';
-import Glow from './Glow';
+import { T, ROUTES, EMAIL, brandPath, IG, TIKTOK, YOUTUBE, FACEBOOK, CREDIT, CREDIT_ES, CREDIT_IG } from '@/lib/site';
 import MobileMenu from './MobileMenu';
 import BackToPortfolio from './BackToPortfolio';
 import LangSwitch from './LangSwitch';
@@ -90,7 +89,7 @@ export function Trusted({ lang }) {
   // Dos listas idénticas seguidas: al desplazar media cinta, encaja sin hueco
   const list = (hidden) => (
     <ul aria-hidden={hidden || undefined}>
-      {BRANDS.map((b) => (
+      {CLIENTES.map((b) => (
         <li key={b.slug}><Mark slug={b.slug} /></li>
       ))}
     </ul>
@@ -111,19 +110,30 @@ export function Trusted({ lang }) {
 export function Cta({ lang }) {
   const t = T[lang];
   return (
-    <section className="wrap" style={{ paddingBottom: 'clamp(60px, 8vw, 100px)' }}>
-      <div className="cta">
-        <Glow />
+    <section className="cta">
+      <div className="wrap">
         <h2 className="h2">{t.ctaH2}</h2>
         <p>{t.ctaP}</p>
-        <Link href={ROUTES.contact[lang]} className="btn"><span>{t.ctaBtn}</span></Link>
-        <a className="cta-mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <div className="cta-fila">
+          <Link href={ROUTES.contact[lang]} className="btn"><span>{t.ctaBtn}</span></Link>
+          <a className="cta-mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        </div>
       </div>
     </section>
   );
 }
 
-export const catLabel = (cat, lang) => CATS[cat][lang];
+// Ficha de marca en el portfolio: la portada de su primer vídeo y el nombre
+export function Tile({ b, lang }) {
+  const t = T[lang];
+  return (
+    <Link href={brandPath(b.slug, lang)} className="tile">
+      <span className="tile-foto"><img src={`/ugc/${b.slug}-1.webp`} alt="" loading="lazy" /></span>
+      <span className="tile-name">{b.name}</span>
+      <span className="tile-cat">{CATS[b.cat][lang]}, {b.d.length} {b.d.length > 1 ? t.videos : t.video}</span>
+    </Link>
+  );
+}
 
 export function JsonLd({ data }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;

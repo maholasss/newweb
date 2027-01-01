@@ -1,16 +1,17 @@
 import Link from 'next/link';
 import { preload } from 'react-dom';
-import { BRANDS, FEATURED, bySlug, videos, isoDuration } from '@/lib/brands';
+import { BRANDS, CLIENTES, PROPIOS, FEATURED, bySlug, videos, isoDuration, reel } from '@/lib/brands';
 import { T, ROUTES, SITE, EMAIL, IG, TIKTOK, YOUTUBE, FACEBOOK, CREDIT, CREDIT_ES, creditFor, brandPath } from '@/lib/site';
-import { Mark, Trusted, Cta, JsonLd, catLabel } from './ui';
+import { Mark, Trusted, Cta, JsonLd, Tile } from './ui';
+import { LOGOS } from '@/lib/logos';
 import UgcVideo from './UgcVideo';
 import Wall from './Wall';
 import ContactForm from './ContactForm';
-import { Rail, Pinned, Words, Full, Finale } from './AboutScroll';
-import HeroCards from './HeroCards';
+import Secuencia from './Secuencia';
 import BackToPortfolio from './BackToPortfolio';
 
 const UPLOAD = '2026-07-16T12:00:00+02:00';
+const UPLOAD_NUEVOS = '2027-01-01T12:00:00+01:00';
 
 export const person = (lang) => ({
   '@type': 'Person',
@@ -22,6 +23,7 @@ export const person = (lang) => ({
   jobTitle: lang === 'en' ? ['UGC Content Creator', 'Professional Dancer'] : ['Creadora de contenido UGC', 'Bailarina profesional'],
   email: EMAIL,
   sameAs: [IG, TIKTOK, YOUTUBE, FACEBOOK],
+  alumniOf: { '@type': 'EducationalOrganization', name: 'Escuela Nacional de Arte de Cuba' },
   knowsAbout: ['UGC', 'Skincare', 'Makeup', 'Fashion', 'Fragrance', 'Dance'],
   knowsLanguage: ['es', 'en'],
   address: { '@type': 'PostalAddress', addressLocality: 'Valencia', addressCountry: 'ES' },
@@ -46,31 +48,29 @@ const videoLd = (b, lang) =>
     description: b[lang].p,
     thumbnailUrl: `${SITE}${v}.webp`,
     contentUrl: `${SITE}${v}.mp4`,
-    uploadDate: UPLOAD,
+    uploadDate: i >= b.d.length - (b.nuevos || 0) ? UPLOAD_NUEVOS : UPLOAD,
     duration: isoDuration(b.d[i]),
     creator: { '@type': 'Person', '@id': `${SITE}/#mahola`, name: 'Mahola', url: SITE },
     ...(b.videoCredit ? { producer: gorka, copyrightHolder: gorka } : {}),
   }));
 
+// Foto en dos tamaños: /fotos/<n>-640.avif y /fotos/<n>.avif (1333 px)
+function Foto({ n, sizes, alt = 'Mahola', eager = false }) {
+  return <img src={`/fotos/${n}-640.avif`} srcSet={`/fotos/${n}-640.avif 640w, /fotos/${n}.avif 1333w`} sizes={sizes} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />;
+}
+
 /* ---------------- HOME ---------------- */
 export function Home({ lang }) {
   const t = T[lang];
   // La portada del vídeo central es lo más grande de la primera pantalla: que salga la primera
-  preload('/ugc/huda-beauty-1.webp', { as: 'image', fetchPriority: 'high' });
-  const heroItems = [
-    { img: '/fotos/hero-blanco-4', alt: 'Mahola en una sesión de retrato' },
-    { v: '/ugc/huda-beauty-1' },
-    { img: '/fotos/hero-shein', alt: 'Mahola en una sesión para SHEIN' },
-  ];
+  preload('/ugc/shein-3.webp', { as: 'image', fetchPriority: 'high' });
   return (
     <>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [website, person(lang)] }} />
       <section className="hero">
-        <div className="hero-blob" />
-        <div className="wrap hero-grid">
-          <div>
-            <p className="eyebrow hero-in" style={{ '--d': '0.05s' }}>{t.heroEyebrow}</p>
-            <h1 style={{ marginTop: 18 }}>
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <h1>
               <span className="hero-name">
                 <span className="sr">Mahola</span>
                 {'Mahola'.split('').map((c, i) => (
@@ -93,25 +93,10 @@ export function Home({ lang }) {
               {t.stats.map(([a, b]) => <div key={b}><b>{a}</b><span>{b}</span></div>)}
             </div>
           </div>
-          <div className="phones">
-            <HeroCards />
-            {heroItems.map((it, i) => (
-              <div className="phone hero-in" key={it.v || it.img} style={{ '--d': `${0.2 + i * 0.1}s` }}>
-                {it.v ? (
-                  <UgcVideo src={it.v} eager={i === 1} silent label="UGC" soundLabel={t.sound} />
-                ) : (
-                  <img
-                    src={`${it.img}-480.avif`}
-                    srcSet={`${it.img}-240.avif 240w, ${it.img}-360.avif 360w, ${it.img}-480.avif 480w, ${it.img}-720.avif 720w, ${it.img}.avif 1080w`}
-                    sizes={i === 1 ? '(max-width: 900px) 72vw, 24vw' : '(max-width: 900px) 38vw, 22vw'}
-                    alt={it.alt}
-                    fetchPriority={i === 0 ? 'high' : 'auto'}
-                    decoding="async"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                )}
-              </div>
-            ))}
+          <div className="looks">
+            <div className="look hero-in" style={{ '--d': '0.3s' }}><Foto n="flash-rojo" sizes="(max-width: 900px) 26vw, 18vw" eager /></div>
+            <div className="look hero-in" style={{ '--d': '0.15s' }}><UgcVideo src="/ugc/shein-3" eager silent label="Mahola · SHEIN" /></div>
+            <div className="look hero-in" style={{ '--d': '0.45s' }}><Foto n="vino-1" sizes="(max-width: 900px) 26vw, 18vw" eager /></div>
           </div>
           <div className="stats hero-in stats--mobile" style={{ '--d': '0.5s' }}>
             {t.stats.map(([a, b]) => <div key={b}><b>{a}</b><span>{b}</span></div>)}
@@ -122,65 +107,66 @@ export function Home({ lang }) {
       <Trusted lang={lang} />
 
       <section className="sec">
-        <div className="wrap">
-          <div className="sec-head sec-head--center">
-            <p className="eyebrow">{t.whatEyebrow}</p>
-            <h2 className="h2">{t.whatH2}</h2>
-            <p className="lead">{t.whatP}</p>
-            <p className="plain">{t.whatPlain}</p>
-            <p className="reach">{t.reach}</p>
-          </div>
-          <div className="what-grid">
-            {t.what.map(([h, p], i) => (
-              <article className="what-card reveal" key={h} style={{ transitionDelay: `${i * 0.08}s` }}>
-                <span className="n">0{i + 1}</span>
-                <h3>{h}</h3>
-                <p>{p}</p>
-              </article>
-            ))}
-          </div>
-          <div className="packs">
-            <div className="packs-head">
-              <h3>{t.packsH2}</h3>
-              <p>{t.packsP}</p>
+        <div className="wrap hago">
+          <div className="hago-foto reveal"><Foto n="verde-2" sizes="(max-width: 820px) 92vw, 40vw" /></div>
+          <div>
+            <div className="sec-head">
+              <h2 className="h2">{t.whatH2}</h2>
+              <p className="lead">{t.whatP}</p>
             </div>
-            <ul className="packs-list">
-              {t.packs.map(([h, p]) => (
-                <li key={h} className="reveal"><b>{h}</b><span>{p}</span></li>
+            <div className="hago-lista">
+              {t.what.map(([h, p]) => (
+                <div className="reveal" key={h}>
+                  <h3>{h}</h3>
+                  <p>{p}</p>
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
-          <div className="steps">
-            {t.steps.map(([h, p], i) => (
-              <div className="step reveal" key={h} style={{ transitionDelay: `${i * 0.08}s` }}>
-                <b>{h}</b>
-                <p>{p}</p>
-              </div>
+        </div>
+      </section>
+
+      <section className="sec contrata">
+        <div className="wrap">
+          <div className="contrata-head">
+            <h2 className="h2">{t.packsH2}</h2>
+            <div>
+              <p>{t.whatPlain}</p>
+              <p>{t.reach}</p>
+            </div>
+          </div>
+          <ul className="packs-list">
+            {t.packs.map(([h, p]) => (
+              <li key={h} className="reveal"><h3>{h}</h3><p>{p}</p></li>
             ))}
-          </div>
+          </ul>
+          <ol className="steps">
+            {t.steps.map(([h, p]) => (
+              <li className="step reveal" key={h}><b>{h}</b><p>{p}</p></li>
+            ))}
+          </ol>
+          <p className="contrata-nota">{t.packsP}</p>
         </div>
       </section>
 
       <section className="sec zz">
         <div className="wrap">
           <div className="sec-head">
-            <p className="eyebrow">{t.zzEyebrow}</p>
             <h2 className="h2">{t.zzH2}</h2>
           </div>
           <div>
-            {FEATURED.map((s, i) => {
+            {FEATURED.map((s) => {
               const b = bySlug(s);
               return (
                 <article className="zz-row" key={s}>
                   <div className="zz-media">
-                    <div className="zz-phone reveal">
-                      <UgcVideo src={videos(b)[0]} label={`${b.name}: ${b[lang].t}`} soundLabel={t.sound} />
-                    </div>
+                    {/* los dos más recientes */}
+                    {videos(b).slice(-2).map((v) => (
+                      <div className="zz-phone reveal" key={v}><UgcVideo src={v} label={`${b.name}: ${b[lang].t}`} soundLabel={t.sound} /></div>
+                    ))}
                   </div>
                   <div className="zz-text reveal">
-                    <span className="zz-idx">0{i + 1} / 0{FEATURED.length}</span>
                     <Mark slug={s} />
-                    <span className="chip">{catLabel(b.cat, lang)}</span>
                     <h3>{b[lang].t}</h3>
                     <p>{b[lang].p}</p>
                     <Link href={brandPath(s, lang)} className="link-arrow">{t.zzLink} · {b.name} →</Link>
@@ -189,7 +175,7 @@ export function Home({ lang }) {
               );
             })}
           </div>
-          <div style={{ textAlign: 'center', marginTop: 50 }}>
+          <div style={{ marginTop: 'clamp(50px, 6vw, 90px)' }}>
             <Link href={ROUTES.portfolio[lang]} className="btn btn--dark"><span>{t.heroCta}</span></Link>
           </div>
         </div>
@@ -198,12 +184,11 @@ export function Home({ lang }) {
       <section className="sec">
         <div className="wrap about-grid">
           <div className="about-photos reveal">
-            <img src="/fotos/foto-4.avif" alt="Mahola" loading="lazy" />
-            <img src="/fotos/foto-12.avif" alt="Mahola" loading="lazy" />
+            <Foto n="flash-blanco" sizes="(max-width: 820px) 46vw, 24vw" />
+            <Foto n="pelo-2" sizes="(max-width: 820px) 46vw, 24vw" />
           </div>
           <div>
-            <p className="eyebrow">{t.aboutEyebrow}</p>
-            <h2 className="h2" style={{ marginTop: 16 }}>{t.aboutH2}</h2>
+            <h2 className="h2">{t.aboutH2}</h2>
             <p className="lead">{t.aboutP}</p>
             <Link href={ROUTES.about[lang]} className="link-arrow">{t.aboutLink} →</Link>
           </div>
@@ -218,7 +203,6 @@ export function Home({ lang }) {
 /* ---------------- PORTFOLIO ---------------- */
 export function Portfolio({ lang }) {
   const t = T[lang];
-  const marks = Object.fromEntries(BRANDS.map((b) => [b.slug, <Mark key={b.slug} slug={b.slug} />]));
   return (
     <>
       <JsonLd
@@ -232,14 +216,13 @@ export function Portfolio({ lang }) {
       />
       <div className="wrap">
         <header className="page-head">
-          <p className="eyebrow">{t.portfolioEyebrow}</p>
           <h1>{t.portfolioH1}</h1>
           <p className="lead">{t.portfolioP}</p>
         </header>
         <section className="picks">
           <h2 className="picks-h">{t.picksH2}</h2>
           <div className="picks-row">
-            {[['huda-beauty', 0], ['cerave', 0], ['shein', 0], ['mugler', 0]].map(([slug, i]) => {
+            {[['shein', 2], ['sheglam', 3], ['mugler', 0], ['cerave', 0]].map(([slug, i]) => {
               const b = bySlug(slug);
               return (
                 <div className="pick" key={slug}>
@@ -256,9 +239,19 @@ export function Portfolio({ lang }) {
           </div>
         </section>
         <h2 className="sr-h2">{t.wallH2}</h2>
-        <Wall lang={lang} marks={marks} />
+        <Wall lang={lang} />
       </div>
-      <div style={{ height: 'clamp(60px, 8vw, 100px)' }} />
+      <section className="propios">
+        <div className="wrap">
+          <div className="contrata-head">
+            <h2 className="h2">{t.propiosH2}</h2>
+            <div><p>{t.propiosP}</p></div>
+          </div>
+          <div className="wall wall--propios">
+            {PROPIOS.map((b) => <Tile key={b.slug} b={b} lang={lang} />)}
+          </div>
+        </div>
+      </section>
       <Cta lang={lang} />
     </>
   );
@@ -268,7 +261,9 @@ export function Portfolio({ lang }) {
 export function Brand({ slug, lang }) {
   const t = T[lang];
   const b = bySlug(slug);
-  const others = BRANDS.filter((x) => x.page && x.slug !== slug);
+  const others = CLIENTES.filter((x) => x.page && x.slug !== slug);
+  // Cuatro con portada, primero las de su misma categoría; el resto, en texto
+  const cerca = [...others.filter((x) => x.cat === b.cat), ...others.filter((x) => x.cat !== b.cat)].slice(0, 4);
   return (
     <>
       <JsonLd
@@ -291,13 +286,14 @@ export function Brand({ slug, lang }) {
         <BackToPortfolio lang={lang} />
         <section className="brand-hero">
           <div>
-            <p className="eyebrow"><Link href={ROUTES.portfolio[lang]}>Portfolio</Link> · {catLabel(b.cat, lang)}</p>
-            <Mark slug={slug} />
-            <h1>{t.brandH1(b.name)}</h1>
-            <p style={{ marginBottom: 12, color: 'var(--ink)', fontWeight: 600 }}>{b[lang].t}</p>
+            {LOGOS[slug] && <Mark slug={slug} />}
+            <h1>{b.propio ? t.propioH1(b.name) : t.brandH1(b.name)}</h1>
+            <p style={{ marginBottom: 8, fontWeight: 600 }}>{b[lang].t}</p>
             <p>{b[lang].p}</p>
+            {b.propio && <p className="propio-nota">{t.propioNota}</p>}
+            {b.fav && <blockquote className="brand-fav">{b.fav[lang]}</blockquote>}
           </div>
-          <div className={`brand-vids${videos(b).length === 1 ? ' brand-vids--one' : ''}`}>
+          <div className={`brand-vids${videos(b).length === 1 ? ' brand-vids--one' : videos(b).length > 2 ? ' brand-vids--many' : ''}`}>
             {videos(b).map((v, i) => (
               <div className="zz-phone" key={v}><UgcVideo src={v} eager={i === 0} controls label={`${b.name} ${i + 1}`} soundLabel={t.sound} /></div>
             ))}
@@ -307,14 +303,22 @@ export function Brand({ slug, lang }) {
           )}
         </section>
         <h2 className="sr-h2">{t.brandVids}</h2>
-        {(b.campaigns || b.since || b.fav) && (
+        {(b.campaigns || b.since || b.tipo) && (
           <dl className="brand-facts">
+            {b.tipo ? (<div><dt>{t.facts.tipo}</dt><dd>{b.tipo[lang]}</dd></div>) : null}
             {b.campaigns ? (<div><dt>{t.facts.campaigns}</dt><dd>{b.campaigns}</dd></div>) : null}
             {b.since ? (<div><dt>{t.facts.since}</dt><dd>{b.since}</dd></div>) : null}
-            {b.tipo ? (<div><dt>{t.facts.tipo}</dt><dd style={{ fontSize: '1.15rem', fontFamily: 'var(--sans)' }}>{b.tipo[lang]}</dd></div>) : null}
-            {b.modo ? (<div><dt>{t.facts.modo}</dt><dd style={{ fontSize: '1.15rem', fontFamily: 'var(--sans)' }}>{t.modos[b.modo]}</dd></div>) : null}
-            {b.fav ? (<div className="wide"><dt>{t.facts.fav}</dt><dd>{b.fav[lang]}</dd></div>) : null}
+            {b.modo ? (<div><dt>{t.facts.modo}</dt><dd>{t.modos[b.modo]}</dd></div>) : null}
+            {b.logro ? (<div><dt>{t.facts.logro}</dt><dd>{b.logro[lang]}</dd></div>) : null}
           </dl>
+        )}
+        {b.ig && (
+          <div className="brand-ig">
+            <h2>{b.ig.length > 8 ? t.igMuchos(b.ig.length) : t.ig}</h2>
+            <div className="chips">
+              {b.ig.slice(-8).map((c, i) => <a key={c} href={reel(c)} target="_blank" rel="noopener">Reel {i + 1}</a>)}
+            </div>
+          </div>
         )}
         {b.photos && (
           <section className="brand-photos">
@@ -326,10 +330,11 @@ export function Brand({ slug, lang }) {
         {b.photoCredit && (
           <p className="credit">{t.photoBy} <a href={CREDIT} target="_blank" rel="noopener">Gorka Di Capitán</a></p>
         )}
-        <section style={{ padding: '30px 0 80px', display: 'grid', gap: 18 }}>
-          <p className="eyebrow">{t.otherBrands}</p>
+        <section className="otras">
+          <h2>{t.otherBrands}</h2>
+          <div className="wall">{cerca.map((o) => <Tile key={o.slug} b={o} lang={lang} />)}</div>
           <div className="chips">
-            {others.map((o) => <Link key={o.slug} href={brandPath(o.slug, lang)}>{o.name}</Link>)}
+            {others.filter((o) => !cerca.includes(o)).map((o) => <Link key={o.slug} href={brandPath(o.slug, lang)}>{o.name}</Link>)}
             <Link href={ROUTES.portfolio[lang]}>{t.all} →</Link>
           </div>
         </section>
@@ -340,58 +345,127 @@ export function Brand({ slug, lang }) {
 }
 
 /* ---------------- SOBRE MÍ ---------------- */
-// Cada foto lleva su trozo de texto y entra desde un lado al bajar
-const STORY = {
-  es: [
-    ['retrato-3', 'Soy Mahola', 'Creadora de contenido en Valencia desde 2019. No me limito a enseñar un producto: monto una historia alrededor y hago que la marca sea parte de mi mundo.'],
-    ['retrato-7', 'Vengo de la danza', 'Años de formación artística que salen en cada vídeo: expresión, movimiento, interpretación y saber transmitir algo delante de una cámara. Eso le da otra dimensión al contenido.'],
-    ['foto-4', 'Más de 60 campañas desde 2019', 'Embajadora de Lancôme, Mugler y Cacharel, e influencer de SHEIN. También CeraVe, L’Oréal Paris, Vichy, Garnier o Huda Beauty. Beauty sobre todo, y moda, perfume, pelo y lifestyle.'],
-    ['retrato-9', 'Del móvil al estudio', 'Hay campañas que piden el móvil y la cocina de casa, y otras que piden estudio, luz y un fotógrafo detrás. Trabajo con las dos y te digo cuál le conviene a tu producto.'],
-    ['retrato-1', 'No me encasillo', 'Beauty, moda, lifestyle, pelo, perfumes. Quiero que la gente me siga por mí y por cómo cuento las cosas, no por un solo nicho. Grabo en español y en inglés.'],
-    ['foto-12', 'Hablemos', 'Lo que quiero es que una marca piense “me gusta cómo cuenta las cosas, a ver qué haría con lo nuestro”. Si es tu caso, escríbeme.'],
-  ],
-  en: [
-    ['retrato-3', 'I’m Mahola', 'A content creator based in Valencia since 2019. I don’t just show a product: I build a story around it and make the brand part of my world.'],
-    ['retrato-7', 'I come from dance', 'Years of artistic training that show up in every video: expression, movement, performance and knowing how to put something across on camera. That gives the content another dimension.'],
-    ['foto-4', 'More than 60 campaigns since 2019', 'Brand ambassador for Lancôme, Mugler and Cacharel, and a SHEIN influencer. Also CeraVe, L’Oréal Paris, Vichy, Garnier and Huda Beauty. Mostly beauty, plus fashion, fragrance, haircare and lifestyle.'],
-    ['retrato-9', 'From phone to studio', 'Some campaigns call for a phone and my own kitchen, others for a studio, proper lighting and a photographer. I work both ways and I will tell you which suits your product.'],
-    ['retrato-1', 'I don’t box myself in', 'Beauty, fashion, lifestyle, haircare, fragrance. I want people to follow me for me and for how I tell things, not for one niche. I film in Spanish and English.'],
-    ['foto-12', 'Let’s talk', 'What I want is for a brand to think “I like how she tells things, let’s see what she’d do with ours”. If that’s you, write to me.'],
-  ],
+// Con las respuestas de Mahola en /ficha (enero de 2027)
+const SOBRE = {
+  es: {
+    intro: 'Soy Mahola. Sé moverme y expresar delante de una cámara porque llevo haciéndolo toda la vida.',
+    bailoH: 'Bailo desde los 3 años',
+    momentos: [
+      ['Con 3 años', 'Empiezo a bailar. Ya no paro.'],
+      ['2019', 'Subo mis primeros vídeos, a partir de mi trabajo como bailarina y siguiendo tendencias.'],
+      ['2023', 'En junio me gradúo en la Escuela Nacional de Arte de Cuba. Ese año empiezo a colaborar con marcas y me enamoro de ello.'],
+      ['Hoy', 'Vivo en Valencia y llevo más de 60 campañas. Embajadora de Lancôme, Mugler, Cacharel y L’Oréal Paris, entre otras, e influencer de SHEIN.'],
+    ],
+    creoH: 'Tu producto, con mi esencia',
+    creoP: 'Antes de grabar estudio la marca y su mensaje, y diseño el guion visual para que cada vídeo tenga la esencia del producto y también la mía. Además, grabo y edito yo. Me definen la perseverancia, la dedicación y las ganas de cumplir mis objetivos.',
+    procesoH: 'De la caja al vídeo',
+    proceso: [
+      ['Investigo', 'La marca y el producto: su mensaje, su estilo y la imagen que quiere transmitir.'],
+      ['Imagino', 'Monto en mi cabeza el guion visual, plano a plano, hasta ver el vídeo entero.'],
+      ['Grabo y edito', 'Las dos cosas las hago yo, en español o en inglés.'],
+      ['Publico', 'O te lo enseño antes, si la marca pide revisión.'],
+    ],
+    noH: 'Solo lo que probaría yo',
+    noP: 'No promociono productos que no probaría yo misma, ni que no encajen con mi estilo.',
+    favP: 'Mi campaña favorita fue la de Lancôme con el perfume La Vie Est Belle L’Elixir Very Cherry. Buscando el mensaje y la esencia de la marca, me enamoré. Y el perfume es increíble.',
+    favL: 'Ver los vídeos para Lancôme',
+    numH: 'Quién me ve',
+    num: [['22,4 K', 'seguidores en Instagram'], ['15,7 K', 'visualizaciones por reel, de mediana'], ['1,15 M', 'reproducciones en 30 días'], ['18 a 34', 'años, la edad principal'], ['53 %', 'son mujeres']],
+    numN: 'Datos de Instagram Insights de noviembre de 2026. Seguidores, a enero de 2027.',
+  },
+  en: {
+    intro: 'I’m Mahola. I know how to move and express myself on camera because I have been doing it all my life.',
+    bailoH: 'I’ve danced since I was 3',
+    momentos: [
+      ['Age 3', 'I start dancing. I never stop.'],
+      ['2019', 'I post my first videos, growing out of my work as a dancer and following trends.'],
+      ['2023', 'In June I graduate from Cuba’s National School of Art. That same year I start working with brands and fall in love with it.'],
+      ['Today', 'I live in Valencia and have done more than 60 campaigns. Ambassador for Lancôme, Mugler, Cacharel and L’Oréal Paris, among others, and a SHEIN influencer.'],
+    ],
+    creoH: 'Your product, my essence',
+    creoP: 'Before filming I study the brand and its message, and design the visual script so that every video carries the essence of the product and mine too. I also film and edit it myself. What defines me is perseverance, dedication and the drive to reach my goals.',
+    procesoH: 'From box to video',
+    proceso: [
+      ['I research', 'The brand and the product: its message, its style and the image it wants to project.'],
+      ['I picture it', 'I build the visual script in my head, shot by shot, until I can see the whole video.'],
+      ['I film and edit', 'I do both myself, in Spanish or in English.'],
+      ['I publish', 'Or show it to you first, if the brand asks for a review.'],
+    ],
+    noH: 'Only what I would try myself',
+    noP: 'I don’t promote products I wouldn’t try myself, or that don’t fit my style.',
+    favP: 'My favourite campaign was Lancôme’s La Vie Est Belle L’Elixir Very Cherry. Looking for the brand’s message and essence, I fell in love. And the perfume is incredible.',
+    favL: 'See the videos for Lancôme',
+    numH: 'Who watches me',
+    num: [['22.4 K', 'followers on Instagram'], ['15.7 K', 'views per reel, median'], ['1.15 M', 'plays in 30 days'], ['18 to 34', 'the main age group'], ['53%', 'are women']],
+    numN: 'Instagram Insights, November 2026. Followers as of January 2027.',
+  },
 };
 
 export function About({ lang }) {
   const t = T[lang];
-  const st = STORY[lang];
+  const a = SOBRE[lang];
   return (
     <>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'ProfilePage', url: SITE + ROUTES.about[lang], mainEntity: person(lang) }} />
 
-      {/* bloque 1: foto a pantalla completa con parallax */}
-      <Full first photo="sobre-hero" kicker={t.aboutEyebrow} title={t.aboutH1} text={st[0][2]} />
-
-      {/* bloque 2: corte, la fila de fotos cruza de lado a lado */}
-      <Rail photos={['perfil', 'foto-2', 'retrato-7', 'foto-9', 'foto-13', 'retrato-9', 'foto-6', 'foto-11']}>
-        <div className="rail-head">
-          <span className="story-n">01</span>
-          <h2>{st[1][1]}</h2>
-          <Words text={st[1][2]} />
+      <section className="yo">
+        <picture>
+          <source media="(max-width: 820px)" srcSet="/fotos/verde-sofa.avif" />
+          <img src="/fotos/sobre-sofa.avif" alt="Mahola, creadora de contenido y bailarina" fetchPriority="high" />
+        </picture>
+        <div className="wrap yo-texto">
+          <h1 className="hero-in">{t.aboutH1}</h1>
+          <p className="hero-in" style={{ '--d': '.12s' }}>{a.intro}</p>
         </div>
-      </Rail>
+      </section>
 
-      {/* bloque 3: otro corte a pantalla completa, en oscuro */}
-      <Full dark photo="retrato-3" kicker="02" title={st[2][1]} text={st[2][2]} />
+      <Secuencia titulo={a.bailoH} momentos={a.momentos} />
 
-      {/* bloque 4: la foto se queda fija y los textos pasan por delante */}
-      <div className="wrap">
-        <Pinned photo="perfil" start={3} blocks={st.slice(3, 5).map(([, h, p]) => [h, p])} />
-      </div>
+      <section className="sec">
+        <div className="wrap creo">
+          <div className="creo-texto">
+            <h2 className="h2 reveal">{a.creoH}</h2>
+            <p className="reveal">{a.creoP}</p>
+          </div>
+          <div className="creo-a reveal"><Foto n="flash-blanco" sizes="(max-width: 820px) 92vw, 40vw" /></div>
+          <div className="creo-b reveal"><Foto n="flash-cuero" sizes="(max-width: 820px) 60vw, 26vw" /></div>
+        </div>
+      </section>
 
-      {/* cierre: la foto se centra, crece y se difumina mientras entra el botón */}
-      <Finale kicker="05" title={st[5][1]} text={st[5][2]} cta={t.ctaBtn} href={ROUTES.contact[lang]} />
-      <p className="credit credit--video" style={{ paddingBottom: 70 }}>
-        {t.photoBy} <a href={CREDIT} target="_blank" rel="noopener">Gorka Di Capitán</a>
-      </p>
+      <section className="sec contrata">
+        <div className="wrap">
+          <div className="sec-head"><h2 className="h2">{a.procesoH}</h2></div>
+          <ol className="proceso">
+            {a.proceso.map(([h, p]) => <li className="reveal" key={h}><h3>{h}</h3><p>{p}</p></li>)}
+          </ol>
+        </div>
+      </section>
+
+      <section className="criterio">
+        <div className="criterio-foto"><Foto n="flash-rojo" sizes="(max-width: 820px) 100vw, 50vw" /></div>
+        <div className="criterio-texto">
+          <h2 className="h2 reveal">{a.noH}</h2>
+          <p className="criterio-grande reveal">{a.noP}</p>
+          <p className="reveal">{a.favP}</p>
+          <Link href={brandPath('lancome', lang)} className="link-arrow reveal">{a.favL} →</Link>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap">
+          <div className="sec-head"><h2 className="h2">{a.numH}</h2></div>
+          <dl className="cifras">
+            {a.num.map(([n, l]) => <div className="reveal" key={l}><dt>{l}</dt><dd>{n}</dd></div>)}
+          </dl>
+          <p className="contrata-nota">{a.numN}</p>
+        </div>
+      </section>
+
+      <section className="fuente" aria-hidden="true">
+        {['vino-3', 'vino-1', 'vino-2'].map((n) => <div className="reveal" key={n}><Foto n={n} sizes="34vw" alt="" /></div>)}
+      </section>
+
+      <Cta lang={lang} />
     </>
   );
 }
@@ -402,7 +476,6 @@ export function Contact({ lang }) {
   return (
     <div className="wrap">
       <header className="page-head">
-        <p className="eyebrow">{t.nav.contact}</p>
         <h1>{t.contactH1}</h1>
       </header>
       <div className="contact-grid">
@@ -414,6 +487,7 @@ export function Contact({ lang }) {
             <a href={TIKTOK} target="_blank" rel="noopener">TikTok · @maholasss <span>→</span></a>
             <a href={YOUTUBE} target="_blank" rel="noopener">YouTube · @maholasss <span>→</span></a>
           </div>
+          <img className="contact-foto" src="/fotos/vino-3-640.avif" srcSet="/fotos/vino-3-640.avif 640w, /fotos/vino-3.avif 1333w" sizes="(max-width: 820px) 92vw, 44vw" alt="Mahola" loading="lazy" />
         </div>
         <ContactForm lang={lang} />
       </div>

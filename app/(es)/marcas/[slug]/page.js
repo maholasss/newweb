@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { Shell } from '@/components/ui';
 import { Brand } from '@/components/pages';
 import { BRANDS, bySlug } from '@/lib/brands';
-import { alternates } from '@/lib/site';
+import { alternates, T } from '@/lib/site';
 
 export const dynamicParams = false;
 export const generateStaticParams = () => BRANDS.filter((b) => b.page).map((b) => ({ slug: b.slug }));
@@ -11,7 +11,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const b = bySlug(slug);
   return {
-    title: `Vídeos para ${b.name} · Mahola`,
+    title: `${T.es[b.propio ? 'propioH1' : 'brandH1'](b.name)} · Mahola`,
     description: `${b.es.t}. ${b.es.p}`.slice(0, 158),
     alternates: alternates(`/marcas/${slug}`, `/en/brands/${slug}`, 'es'),
     openGraph: { images: [`/ugc/${slug}-1.webp`] },
