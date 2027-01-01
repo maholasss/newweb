@@ -102,306 +102,289 @@
   .note { border-left: 3px solid var(--brick); padding: 2px 0 2px 14px; color: var(--muted); font-size: 14px; margin-top: 8px; }
   @media (prefers-reduced-motion: no-preference) { .brand { transition: border-color .3s ease; } }
 
-  /* Puerta con código */
-  #gate { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
-  #gate h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.9rem, 7vw, 2.6rem); margin: 0; }
-  #gate p { color: var(--muted); font-size: 14px; margin: 0 0 6px; }
-  #gate input { width: 190px; text-align: center; letter-spacing: .5em; font-size: 22px; padding: 14px 10px 14px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
-  #gate small { color: var(--brick); min-height: 18px; font-size: 13px; }
+  select {
+    font: inherit; font-size: 16px; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; width: 100%; min-height: 50px;
+  }
+  select:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--brick); outline-offset: 1px; }
+  label small { display: block; font-size: 13px; line-height: 1.45; margin-top: 2px; }
+  .known { margin: 0; font-size: 14px; color: var(--muted); }
+  .links { background: var(--blush); border-radius: 20px; padding: 22px 18px; }
+  .links > p.hint { color: var(--ink); }
+  .savebar a { font-weight: 600; font-size: 15px; background: var(--ink); color: var(--bg); border-radius: 999px; padding: 12px 20px; text-decoration: none; white-space: nowrap; }
+  #cerrado { min-height: 80vh; display: grid; place-content: center; text-align: center; gap: 8px; }
+  #cerrado p { margin: 0; color: var(--muted); }
+  [hidden] { display: none !important; }
 </style></head><body>
 
-<div class="wrap">
-  <div id="gate">
-  <h2>Hola, Mahola</h2>
-  <p>Escribe el código que te ha pasado Gorka</p>
-  <input id="code" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Código" />
-  <button type="button" id="enter">Entrar</button>
-  <small id="gateMsg"></small>
+<div class="wrap" id="cerrado" hidden>
+  <h2 id="cerradoT">Este enlace no está completo</h2>
+  <p id="cerradoP">Abre la ficha desde el enlace que te ha pasado Gorka.</p>
 </div>
-<header class="top">
-    <p class="kicker">Para la web · maholas.com</p>
-    <h1>Cuéntame lo que falta</h1>
-    <p>Rellena lo que sepas, en el orden que quieras. Se guarda solo en tu móvil según escribes, así que puedes salir y volver. Lo que dejes en blanco no aparece en la web.</p>
-    <div class="status"><span class="dot" id="dot"></span><span id="statusText">Cargando…</span></div>
+
+<div class="wrap" id="ficha" hidden>
+  <header class="top">
+    <p class="kicker">Para maholas.com</p>
+    <h1>Hola, Mahola. Esto es lo que falta</h1>
+    <p>Escribe aquí o pega links, lo que te sea más cómodo. Se guarda solo, así que puedes salir y seguir otro día con este mismo enlace. Lo que no sepas, déjalo en blanco.</p>
+    <div class="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Cargando…</span></div>
   </header>
 
+  <section class="links">
+    <h2>Manda links</h2>
+    <p class="hint">Sube las cosas a Google Drive o iCloud y pega aquí el link, uno por línea. Comprueba que lo pueda abrir cualquiera que tenga el enlace.</p>
+    <div class="fields" id="links"></div>
+  </section>
+
   <section>
-    <h2>Sobre ti</h2>
-    <p class="hint">Esto es lo que lee una marca antes de escribirte.</p>
-    <div class="fields" id="general"></div>
+    <h2>Tu Sobre mí</h2>
+    <p class="hint">Voy a rehacer esta página. Escríbelo como se lo contarías a una amiga, ya lo ordeno yo.</p>
+    <div class="fields" id="sobre"></div>
+  </section>
+
+  <section>
+    <h2>Tus números</h2>
+    <p class="hint">Es lo primero que mira una marca. Si has mandado las capturas arriba, sáltate esto.</p>
+    <div class="fields two" id="numeros"></div>
   </section>
 
   <section>
     <h2>Marca por marca</h2>
-    <p class="hint">Abre cada marca y rellena lo que recuerdes: qué producto era, cuántas campañas, si fue pagada o canje, qué formato pidieron, dónde se publicó y cómo fue. Con esto escribo su página.</p>
+    <p class="hint">Empieza por las que más te gusten. Con una frase tuya y un dato ya mejora mucho su página.</p>
     <div id="brands"></div>
   </section>
 
   <section>
     <h2>Algo más</h2>
-    <p class="hint">Lo que quieras decirme y no encaje arriba.</p>
     <div class="fields" id="extra"></div>
-    <p class="note">Cuando lo des por terminado, dale a "Ya está" y se le envía a Gorka.</p>
   </section>
 </div>
 
-<div class="savebar">
+<div class="savebar" id="barra" hidden>
   <div class="inner">
     <small id="saveHint">Se guarda solo</small>
-    <div style="display:flex; gap:8px">
-      <button class="ghost" id="copy" type="button" hidden>Copiar</button>
-      <button class="ghost" id="saveNow" type="button">Guardar</button>
-      <button id="done" type="button">Ya está</button>
-    </div>
+    <a href="https://wa.me/?text=Ya%20he%20rellenado%20la%20ficha%20de%20la%20web" target="_blank" rel="noopener">Avisar a Gorka</a>
   </div>
 </div>
 
 <script>
-  // Puerta sencilla: no protege nada serio, solo evita curiosos con el enlace
-  (function gate() {
-    const CODE = '8989';
-    const g = document.getElementById('gate');
-    let ok = false;
-    try { ok = sessionStorage.getItem('ficha-ok') === '1'; } catch (e) {}
-    if (ok) { g.remove(); return; }
-    document.documentElement.style.overflow = 'hidden';
-    const inp = document.getElementById('code');
-    const msg = document.getElementById('gateMsg');
-    const check = () => {
-      if (inp.value.trim() === CODE) {
-        try { sessionStorage.setItem('ficha-ok', '1'); } catch (e) {}
-        document.documentElement.style.overflow = '';
-        g.remove();
-      } else {
-        msg.textContent = 'Ese código no es';
-        inp.value = '';
-        inp.focus();
-      }
-    };
-    document.getElementById('enter').addEventListener('click', check);
-    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
-    inp.focus();
-  })();
+  const API = 'https://ficha-mahola.manjelier.workers.dev/';
+  const $ = (id) => document.getElementById(id);
 
-  const BRANDS = [
-    ['huda-beauty', 'Huda Beauty', 'Maquillaje'], ['cerave', 'CeraVe', 'Skincare'],
-    ['loreal-paris', "L'Oréal Paris", 'Maquillaje'], ['shein', 'SHEIN', 'Moda'],
-    ['mugler', 'Mugler', 'Perfume'], ['vichy', 'Vichy', 'Skincare'],
-    ['garnier', 'Garnier', 'Skincare'], ['la-roche-posay', 'La Roche-Posay', 'Skincare'],
-    ['maybelline', 'Maybelline', 'Maquillaje'], ['kiehls', "Kiehl's", 'Skincare'],
-    ['cosrx', 'COSRX', 'Skincare'], ['lancome', 'Lancôme', 'Maquillaje'],
-    ['nyx', 'NYX', 'Maquillaje'], ['essie', 'Essie', 'Uñas'],
-    ['azzaro', 'Azzaro', 'Perfume'], ['cacharel', 'Cacharel', 'Perfume'],
-    ['pantene', 'Pantene', 'Cabello'], ['tresemme', 'TRESemmé', 'Cabello'],
-    ['nyk1', 'NYK1', 'Cabello'], ['esgir', 'Esgir', 'Lifestyle'],
-    ['glocolens', 'Glocolens', 'Lentillas'], ['rena-chris', 'Rena Chris', 'Skincare'],
-    ['yesstyle', 'YesStyle', 'Skincare'], ['cossy-island', 'Cossy Island', 'Moda'],
-    ['mooslover', 'Moonslover', 'Moda'], ['prozis', 'Prozis', 'Deporte'],
-    ['temu', 'Temu', 'Lifestyle'], ['meoki', 'Meoki', 'Lifestyle'],
+  // [clave, pregunta, ayuda, ejemplo, grande]
+  const LINKS = [
+    ['l_fotos', 'Fotos tuyas para el Sobre mí', 'Entre 6 y 10, en buena calidad: retratos, bailando, grabando en casa.', 'https://drive.google.com/…', 1],
+    ['l_videos', 'Vídeos que no están en la web', 'Di de qué marca es cada uno.', '', 1],
+    ['l_stats', 'Capturas de tus estadísticas', 'Instagram y TikTok, últimos 30 días: visitas, edad, mujeres y hombres, países.', '', 1],
+    ['l_opiniones', 'Capturas de marcas contentas contigo', 'Mensajes o correos donde digan que les ha gustado tu trabajo.', '', 1],
+    ['l_otros', 'Cualquier otro link', '', '', 1],
   ];
-
-  const GENERAL = [
-    ['ciudad', 'Dónde vives ahora', 'Para que Google te encuentre por tu ciudad', 'Valencia, España'],
-    ['desde', 'Desde cuándo creas contenido', 'Un año basta', '2022'],
-    ['campanas', 'Cuántas campañas llevas en total', 'Aproximado', '40'],
-    ['favorita', 'Tu campaña favorita de todas', 'Cuál y por qué, en dos frases', ''],
-    ['tarifa', 'Precio desde el que trabajas', 'Solo si quieres que aparezca', '120 € por vídeo'],
-    ['plazo', 'Cuánto tardas en entregar', 'Lo normal, no el récord', '5 días'],
-    ['idiomas', 'En qué idiomas grabas', '', 'Español e inglés'],
-    ['estudio', 'Cuándo trabajas con fotógrafo o estudio', 'Y cuándo lo grabas tú sola', ''],
-    ['viajes', 'Te mueves fuera de tu ciudad', 'Y hasta dónde', ''],
-    ['no', 'Qué no haces', 'Productos o formatos que no aceptas', ''],
-    ['define', 'Qué te diferencia de otras creadoras', 'Con tus palabras, sin vender', ''],
+  const SOBRE = [
+    ['g_historia', 'Cómo empezaste', 'Qué pasó en 2019 para que te pusieras a grabar.', '', 1],
+    ['g_danza', 'Tu vida en la danza', 'Estilos, dónde te formaste, cuántos años, en qué has actuado.', '', 1],
+    ['g_proceso', 'Qué haces desde que te llega un producto hasta que entregas el vídeo', '', '', 1],
+    ['g_favorita', 'Tu campaña favorita', 'Cuál y por qué.', '', 1],
+    ['g_define', 'Qué te diferencia de otras creadoras', '', '', 1],
+    ['g_no', 'Qué no haces', 'Productos o formatos que no aceptas.', '', 1],
+    ['g_personal', 'Algo tuyo que no sea trabajo', 'Lo que te gusta, una manía, lo que sea que te haga reconocible.', '', 1],
+    ['g_referencias', 'Webs que te gusten para tu Sobre mí', 'Pega los links.', '', 1],
   ];
-
+  const NUMEROS = [
+    ['n_ig', 'Seguidores en Instagram', '', '', 0],
+    ['n_tt', 'Seguidores en TikTok', '', '', 0],
+    ['n_ig_visitas', 'Visitas normales de un reel', '', '', 0],
+    ['n_tt_visitas', 'Visitas normales de un TikTok', '', '', 0],
+    ['n_publico', 'Quién te sigue', 'Edad y cuántas son mujeres.', '18 a 34, 85% mujeres', 0],
+    ['n_paises', 'De qué países', '', 'España, México…', 0],
+    ['g_tarifa', 'Precio desde el que trabajas', 'Solo si quieres que salga en la web.', '', 0],
+  ];
   const EXTRA = [
-    ['marcas_nuevas', 'Marcas que faltan en la web', 'Escríbelas separadas por comas y me pasas los vídeos', ''],
-    ['notas', 'Cualquier otra cosa', '', ''],
+    ['e_opiniones', 'Opiniones de marcas', 'Quién lo dijo, de qué marca y la frase. Solo si les parece bien que salga con su nombre.', '', 1],
+    ['e_marcas_nuevas', 'Marcas que faltan en la web', '', '', 1],
+    ['e_notas', 'Lo que quieras cambiar o añadir', '', '', 1],
   ];
 
-  const dot = document.getElementById('dot');
-  const statusText = document.getElementById('statusText');
-  const saveHint = document.getElementById('saveHint');
-  const KEY = 'ficha-mahola-v1';
-  const ENDPOINT = 'https://formsubmit.co/ajax/astraorigin@pm.me';
-  let state = { general: {}, extra: {}, marcas: {} };
-  const pending = new Set();
-  let timer = null;
+  // Lo que ya está en la web no se vuelve a preguntar
+  const BRANDS = [
+    ['huda-beauty', 'Huda Beauty'], ['cerave', 'CeraVe'], ['loreal-paris', "L'Oréal Paris"],
+    ['lancome', 'Lancôme', 'Embajadora, 4 campañas desde 2024', ['campanas', 'desde', 'tipo', 'donde']],
+    ['mugler', 'Mugler', 'Embajadora, 2 campañas desde 2025', ['campanas', 'desde', 'tipo', 'donde']],
+    ['cacharel', 'Cacharel', 'Embajadora, 1 campaña en 2025', ['campanas', 'desde', 'tipo', 'donde']],
+    ['shein', 'SHEIN', 'Influencer de la marca, 20 campañas desde 2026', ['campanas', 'desde', 'tipo', 'donde']],
+    ['cosrx', 'COSRX', 'Canje, 2 campañas desde 2025', ['campanas', 'desde', 'tipo', 'donde']],
+    ['nyx', 'NYX', 'Desde 2026', ['desde']],
+    ['vichy', 'Vichy'], ['garnier', 'Garnier'], ['la-roche-posay', 'La Roche-Posay'],
+    ['maybelline', 'Maybelline'], ['kiehls', "Kiehl's"], ['essie', 'Essie'], ['azzaro', 'Azzaro'],
+    ['pantene', 'Pantene'], ['tresemme', 'TRESemmé'], ['nyk1', 'NYK1'], ['esgir', 'Esgir'],
+    ['glocolens', 'Glocolens'], ['rena-chris', 'Rena Chris'], ['yesstyle', 'YesStyle'],
+    ['cossy-island', 'Cossy Island'], ['mooslover', 'Moonslover'], ['prozis', 'Prozis'],
+    ['temu', 'Temu'], ['meoki', 'Meoki'],
+  ];
+  const BFIELDS = [
+    ['campanas', 'Cuántas campañas', '', '', 0],
+    ['desde', 'Desde qué año', '', '', 0],
+    ['tipo', 'Cómo fue', '', ['Pagada', 'Canje', 'Embajadora', 'Afiliada'], 0],
+    ['donde', 'Dónde se publicó', '', ['En mi perfil', 'Lo usó la marca', 'Las dos cosas'], 0],
+    ['fav', 'Qué te gustó de esta campaña', 'Una frase tuya.', '', 1],
+    ['resultado', 'Qué tal funcionó', 'Visitas, ventas, lo que te dijeron.', '', 1],
+    ['links', 'Links de esta marca', 'El post publicado, más vídeos o fotos.', '', 1],
+  ];
 
-  function field(key, label, hint, placeholder, big) {
+  /* ---------- guardado ---------- */
+  const leer = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const escribir = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const PEND = 'ficha-pendiente';
+  const clave = new URLSearchParams(location.hash.slice(1)).get('k') || leer('ficha-clave') || '';
+  let datos = {};
+  let pendiente = {};
+  let timer = null;
+  let enviando = false;
+
+  const pedir = (opts = {}) => fetch(API, {
+    ...opts, headers: { Authorization: 'Bearer ' + clave, 'Content-Type': 'application/json' },
+  });
+
+  function estado(texto, cls) {
+    $('statusText').textContent = texto;
+    $('saveHint').textContent = texto;
+    $('dot').className = 'dot' + (cls ? ' ' + cls : '');
+  }
+
+  function cambia(k, v) {
+    datos[k] = v;
+    pendiente[k] = v;
+    escribir(PEND, JSON.stringify(pendiente));
+    estado('Guardando…', 'busy');
+    clearTimeout(timer);
+    timer = setTimeout(guardar, 700);
+  }
+
+  async function guardar() {
+    clearTimeout(timer);
+    if (enviando || !Object.keys(pendiente).length) return;
+    enviando = true;
+    const lote = { ...pendiente };
+    let bien = false;
+    try { bien = (await pedir({ method: 'PUT', body: JSON.stringify(lote) })).ok; } catch (e) {}
+    enviando = false;
+    if (bien) {
+      for (const k in lote) if (pendiente[k] === lote[k]) delete pendiente[k];
+      escribir(PEND, JSON.stringify(pendiente));
+      if (Object.keys(pendiente).length) { timer = setTimeout(guardar, 300); return; }
+      estado('Guardado a las ' + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }), 'on');
+    } else {
+      estado('Sin conexión. Lo vuelvo a intentar solo', 'busy');
+      timer = setTimeout(guardar, 5000);
+    }
+  }
+
+  // Al salir de la página se manda lo que quede
+  const alSalir = () => {
+    if (document.visibilityState === 'hidden' && Object.keys(pendiente).length) {
+      pedir({ method: 'PUT', body: JSON.stringify(pendiente), keepalive: true }).catch(() => {});
+    }
+  };
+  document.addEventListener('visibilitychange', alSalir);
+  window.addEventListener('online', guardar);
+
+  /* ---------- formulario ---------- */
+  function campo([k, pregunta, ayuda, ejemplo, grande], alCambiar) {
     const l = document.createElement('label');
     const s = document.createElement('span');
-    s.textContent = label;
-    if (hint) { const sm = document.createElement('small'); sm.textContent = ' · ' + hint; s.appendChild(sm); }
-    const input = big ? document.createElement('textarea') : document.createElement('input');
-    input.id = key;
-    if (placeholder) input.placeholder = placeholder;
-    l.append(s, input);
-    return { l, input };
-  }
-
-  // --- pintar el formulario ---
-  const gWrap = document.getElementById('general');
-  GENERAL.forEach(([k, label, hint, ph]) => {
-    const big = ['favorita', 'estudio', 'no', 'define', 'viajes'].includes(k);
-    const { l, input } = field('g_' + k, label, hint, ph, big);
-    input.addEventListener('input', () => { state.general[k] = input.value; queue(); });
-    gWrap.appendChild(l);
-  });
-
-  const eWrap = document.getElementById('extra');
-  EXTRA.forEach(([k, label, hint, ph]) => {
-    const { l, input } = field('e_' + k, label, hint, ph, true);
-    input.addEventListener('input', () => { state.extra[k] = input.value; queue(); });
-    eWrap.appendChild(l);
-  });
-
-  const bWrap = document.getElementById('brands');
-  // Lo que necesito de cada marca para escribir su página
-  const BFIELDS = [
-    ['producto', 'Qué producto era', '', 'Serum Le Duo', false],
-    ['campanas', 'Cuántas campañas con ellos', '', '2', false],
-    ['desde', 'Desde qué año', '', '2024', false],
-    ['tipo', 'Pagada, canje o embajadora', '', 'Pagada', false],
-    ['formato', 'Qué formato te pidieron', 'GRWM, unboxing, reseña, baile…', 'GRWM', false],
-    ['donde', 'Dónde se publicó', 'Tu perfil, el de la marca, anuncios…', 'Su perfil y anuncios', false],
-    ['resultado', 'Qué resultado tuvo', 'Visitas, ventas, lo que sepas', '', true],
-    ['fav', 'Por qué te gustó esta campaña', 'Una frase', '', true],
-    ['mas', 'Tienes más material sin usar', 'Fotos o vídeos que no están en la web', '', true],
-  ];
-  const BKEYS = BFIELDS.map((f) => f[0]);
-
-  BRANDS.forEach(([slug, name, cat]) => {
-    const d = document.createElement('details');
-    d.className = 'brand';
-    const sum = document.createElement('summary');
-    sum.innerHTML = '<span>' + name + '</span>';
-    const right = document.createElement('span');
-    right.className = 'tag';
-    right.id = 'tag_' + slug;
-    right.textContent = cat;
-    sum.appendChild(right);
-    const body = document.createElement('div');
-    body.className = 'body';
-
-    const inputs = {};
-    const row = document.createElement('div');
-    row.className = 'two';
-    BFIELDS.forEach(([k, label, hint, ph, big]) => {
-      const f = field('b_' + slug + '_' + k, label, hint, ph, big);
-      inputs[k] = f.input;
-      if (['campanas', 'desde', 'tipo', 'formato'].includes(k)) row.appendChild(f.l);
-      else body.appendChild(f.l);
-    });
-    body.insertBefore(row, body.firstChild);
-    body.insertBefore(inputs.producto.parentElement, body.firstChild);
-
-    d.append(sum, body);
-    bWrap.appendChild(d);
-
-    const onChange = () => {
-      const o = {};
-      BKEYS.forEach((k) => { o[k] = inputs[k].value.trim(); });
-      state.marcas[slug] = o;
-      mark(slug);
-      queue();
-    };
-    BKEYS.forEach((k) => inputs[k].addEventListener('input', onChange));
-  });
-
-  function mark(slug) {
-    const m = state.marcas[slug] || {};
-    const filled = BKEYS.filter((k) => m[k]).length;
-    const tag = document.getElementById('tag_' + slug);
-    const cat = BRANDS.find((b) => b[0] === slug)[2];
-    if (filled >= 5) { tag.className = 'done'; tag.textContent = 'Completa'; }
-    else if (filled) { tag.className = 'tag'; tag.textContent = filled + ' de ' + BKEYS.length; }
-    else { tag.className = 'tag'; tag.textContent = cat; }
-  }
-
-  function setStatus(text, cls) {
-    statusText.textContent = text;
-    dot.className = 'dot' + (cls ? ' ' + cls : '');
-  }
-
-  function queue() {
-    saveHint.textContent = 'Guardando…';
-    clearTimeout(timer);
-    timer = setTimeout(save, 600);
-  }
-
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-      const t = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-      saveHint.textContent = 'Guardado a las ' + t;
-      setStatus('Guardado en este móvil', 'on');
-    } catch (e) {
-      saveHint.textContent = 'No se ha podido guardar aquí';
-      setStatus('Tu navegador no deja guardar: envíalo al terminar', 'busy');
-    }
-  }
-
-  function asText() {
-    const lines = ['FICHA DE MAHOLA', ''];
-    lines.push('== SOBRE TI ==');
-    GENERAL.forEach(([k, label]) => { if (state.general[k]) lines.push(label + ': ' + state.general[k]); });
-    lines.push('', '== MARCAS ==');
-    BRANDS.forEach(([slug, name]) => {
-      const m = state.marcas[slug] || {};
-      const parts = BKEYS.filter((k) => m[k]).map((k) => k + ': ' + m[k]);
-      if (parts.length) lines.push(name + ' -> ' + parts.join(' | '));
-    });
-    lines.push('', '== ALGO MÁS ==');
-    EXTRA.forEach(([k, label]) => { if (state.extra[k]) lines.push(label + ': ' + state.extra[k]); });
-    return lines.join('\n');
-  }
-
-  document.getElementById('saveNow').addEventListener('click', () => { clearTimeout(timer); save(); });
-
-  document.getElementById('done').addEventListener('click', async () => {
-    clearTimeout(timer); save();
-    const btn = document.getElementById('done');
-    btn.disabled = true;
-    setStatus('Enviando…', 'busy');
-    try {
-      const res = await fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ _subject: 'Ficha de Mahola para la web', ficha: asText() }),
-      });
-      if (!res.ok) throw new Error('bad');
-      setStatus('Enviado. Gorka ya lo tiene', 'on');
-      saveHint.textContent = 'Enviado';
-    } catch (e) {
-      btn.disabled = false;
-      setStatus('No se ha enviado. Toca "Copiar" y pásaselo por WhatsApp', 'busy');
-      const c = document.getElementById('copy');
-      if (c) c.hidden = false;
-    }
-  });
-
-  document.getElementById('copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(asText()); setStatus('Copiado: pégaselo a Gorka', 'on'); }
-    catch (e) { setStatus('Copia el texto a mano desde aquí: ' + asText().slice(0, 40) + '…', 'busy'); }
-  });
-
-  (function start() {
-    let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-    if (saved) {
-      state = { general: saved.general || {}, extra: saved.extra || {}, marcas: saved.marcas || {} };
-      GENERAL.forEach(([k]) => { const el = document.getElementById('g_' + k); if (el && state.general[k]) el.value = state.general[k]; });
-      EXTRA.forEach(([k]) => { const el = document.getElementById('e_' + k); if (el && state.extra[k]) el.value = state.extra[k]; });
-      BRANDS.forEach(([slug]) => {
-        const d = state.marcas[slug]; if (!d) return;
-        BKEYS.forEach((k) => { const el = document.getElementById('b_' + slug + '_' + k); if (el) el.value = d[k] || ''; });
-        mark(slug);
-      });
-      setStatus('Seguimos donde lo dejaste', 'on');
+    s.textContent = pregunta;
+    if (ayuda) { const sm = document.createElement('small'); sm.textContent = ayuda; s.appendChild(sm); }
+    const lista = Array.isArray(ejemplo);
+    const el = document.createElement(lista ? 'select' : grande ? 'textarea' : 'input');
+    el.id = k;
+    const valor = datos[k] || '';
+    if (lista) {
+      const ops = ['', ...ejemplo];
+      if (valor && !ops.includes(valor)) ops.push(valor);
+      ops.forEach((o) => el.add(new Option(o || 'Elige', o)));
     } else {
-      setStatus('Se guarda solo según escribes', 'on');
+      el.maxLength = 15000;
+      if (ejemplo) el.placeholder = ejemplo;
     }
+    el.value = valor;
+    el.addEventListener('input', () => { cambia(k, el.value); if (alCambiar) alCambiar(); });
+    l.append(s, el);
+    return l;
+  }
+
+  function pintar() {
+    [['links', LINKS], ['sobre', SOBRE], ['numeros', NUMEROS], ['extra', EXTRA]].forEach(([id, campos]) => {
+      campos.forEach((c) => $(id).appendChild(campo(c)));
+    });
+    BRANDS.forEach(([slug, nombre, sabido, fuera = []]) => {
+      const campos = BFIELDS.filter((f) => !fuera.includes(f[0])).map((f) => ['b_' + slug + '_' + f[0], ...f.slice(1)]);
+      const d = document.createElement('details');
+      d.className = 'brand';
+      const sum = document.createElement('summary');
+      const n = document.createElement('span');
+      n.textContent = nombre;
+      const tag = document.createElement('span');
+      sum.append(n, tag);
+      const marca = () => {
+        const llenos = campos.filter((c) => (datos[c[0]] || '').trim()).length;
+        tag.className = llenos === campos.length ? 'done' : 'tag';
+        tag.textContent = llenos === campos.length ? 'Completa' : llenos ? llenos + ' de ' + campos.length : '';
+      };
+      const body = document.createElement('div');
+      body.className = 'body';
+      if (sabido) {
+        const p = document.createElement('p');
+        p.className = 'known';
+        p.textContent = 'Ya lo tengo: ' + sabido + '.';
+        body.appendChild(p);
+      }
+      const dos = document.createElement('div');
+      dos.className = 'two';
+      campos.forEach((c) => (c[4] ? body : dos).appendChild(campo(c, marca)));
+      if (dos.children.length) body.insertBefore(dos, body.querySelector('label'));
+      d.append(sum, body);
+      $('brands').appendChild(d);
+      marca();
+    });
+  }
+
+  // Lo que hubiera escrito en la ficha antigua, que solo vivía en su móvil
+  function fichaAntigua() {
+    const out = {};
+    try {
+      const v = JSON.parse(leer('ficha-mahola-v1') || 'null');
+      if (!v) return out;
+      const pon = (k, x) => { if (typeof x === 'string' && x.trim()) out[k.toLowerCase()] = x; };
+      Object.entries(v.general || {}).forEach(([k, x]) => pon('g_' + k, x));
+      Object.entries(v.extra || {}).forEach(([k, x]) => pon('e_' + k, x));
+      Object.entries(v.marcas || {}).forEach(([m, o]) => Object.entries(o || {}).forEach(([k, x]) => pon('b_' + m + '_' + k, x)));
+    } catch (e) {}
+    return out;
+  }
+
+  function cerrar(t, p) {
+    if (t) { $('cerradoT').textContent = t; $('cerradoP').textContent = p; }
+    $('cerrado').hidden = false;
+  }
+
+  (async function empezar() {
+    if (!clave) return cerrar();
+    let res;
+    try { res = await pedir(); } catch (e) {}
+    if (res && res.status === 401) return cerrar();
+    if (!res || !res.ok) return cerrar('No hay conexión', 'Espera un momento y vuelve a abrir el enlace.');
+    datos = await res.json();
+    escribir('ficha-clave', clave);
+
+    try { pendiente = JSON.parse(leer(PEND) || '{}') || {}; } catch (e) {}
+    const vieja = fichaAntigua();
+    for (const k in vieja) if (!(k in datos) && !(k in pendiente)) pendiente[k] = vieja[k];
+    Object.assign(datos, pendiente);
+
+    pintar();
+    $('ficha').hidden = false;
+    $('barra').hidden = false;
+    estado(Object.values(datos).some(Boolean) ? 'Seguimos donde lo dejaste' : 'Se guarda solo', 'on');
+    guardar();
   })();
 </script>
 
