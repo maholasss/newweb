@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { preload } from 'react-dom';
-import { BRANDS, CLIENTES, PROPIOS, FEATURED, bySlug, videos, isoDuration, reel } from '@/lib/brands';
+import { BRANDS, CATS, CLIENTES, PROPIOS, FEATURED, bySlug, videos, isoDuration, reel } from '@/lib/brands';
 import { T, ROUTES, SITE, EMAIL, IG, TIKTOK, YOUTUBE, FACEBOOK, CREDIT, CREDIT_ES, creditFor, brandPath } from '@/lib/site';
-import { Mark, Trusted, Cta, JsonLd, Tile } from './ui';
+import { Mark, Trusted, Cta, JsonLd, Tile, Circulo } from './ui';
 import { LOGOS } from '@/lib/logos';
 import UgcVideo from './UgcVideo';
 import Wall from './Wall';
 import ContactForm from './ContactForm';
+import HeroCards from './HeroCards';
 import Secuencia from './Secuencia';
 import BackToPortfolio from './BackToPortfolio';
 
@@ -64,13 +65,22 @@ export function Home({ lang }) {
   const t = T[lang];
   // La portada del vídeo central es lo más grande de la primera pantalla: que salga la primera
   preload('/ugc/shein-3.webp', { as: 'image', fetchPriority: 'high' });
+  const heroItems = [
+    { img: '/fotos/hero-blanco-4', alt: 'Mahola en una sesión de retrato' },
+    { v: '/ugc/shein-3' },
+    { img: '/fotos/hero-shein', alt: 'Mahola en una sesión para SHEIN' },
+  ];
   return (
     <>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [website, person(lang)] }} />
+      {/* El diseño de la portada vive en app/inicio.css */}
+      <div className="inicio">
       <section className="hero">
-        <div className="hero-grid">
-          <div className="hero-copy">
-            <h1>
+        <div className="hero-blob" />
+        <div className="wrap hero-grid">
+          <div>
+            <p className="eyebrow hero-in" style={{ '--d': '0.05s' }}>{t.heroEyebrow}</p>
+            <h1 style={{ marginTop: 18 }}>
               <span className="hero-name">
                 <span className="sr">Mahola</span>
                 {'Mahola'.split('').map((c, i) => (
@@ -93,10 +103,25 @@ export function Home({ lang }) {
               {t.stats.map(([a, b]) => <div key={b}><b>{a}</b><span>{b}</span></div>)}
             </div>
           </div>
-          <div className="looks">
-            <div className="look hero-in" style={{ '--d': '0.3s' }}><Foto n="flash-rojo" sizes="(max-width: 900px) 26vw, 18vw" eager /></div>
-            <div className="look hero-in" style={{ '--d': '0.15s' }}><UgcVideo src="/ugc/shein-3" eager silent label="Mahola · SHEIN" /></div>
-            <div className="look hero-in" style={{ '--d': '0.45s' }}><Foto n="vino-1" sizes="(max-width: 900px) 26vw, 18vw" eager /></div>
+          <div className="phones">
+            <HeroCards />
+            {heroItems.map((it, i) => (
+              <div className="phone hero-in" key={it.v || it.img} style={{ '--d': `${0.2 + i * 0.1}s` }}>
+                {it.v ? (
+                  <UgcVideo src={it.v} eager={i === 1} silent label="UGC" soundLabel={t.sound} />
+                ) : (
+                  <img
+                    src={`${it.img}-480.avif`}
+                    srcSet={`${it.img}-240.avif 240w, ${it.img}-360.avif 360w, ${it.img}-480.avif 480w, ${it.img}-720.avif 720w, ${it.img}.avif 1080w`}
+                    sizes={i === 1 ? '(max-width: 900px) 72vw, 24vw' : '(max-width: 900px) 38vw, 22vw'}
+                    alt={it.alt}
+                    fetchPriority={i === 0 ? 'high' : 'auto'}
+                    decoding="async"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                )}
+              </div>
+            ))}
           </div>
           <div className="stats hero-in stats--mobile" style={{ '--d': '0.5s' }}>
             {t.stats.map(([a, b]) => <div key={b}><b>{a}</b><span>{b}</span></div>)}
@@ -107,66 +132,65 @@ export function Home({ lang }) {
       <Trusted lang={lang} />
 
       <section className="sec">
-        <div className="wrap hago">
-          <div className="hago-foto reveal"><Foto n="verde-2" sizes="(max-width: 820px) 92vw, 40vw" /></div>
-          <div>
-            <div className="sec-head">
-              <h2 className="h2">{t.whatH2}</h2>
-              <p className="lead">{t.whatP}</p>
-            </div>
-            <div className="hago-lista">
-              {t.what.map(([h, p]) => (
-                <div className="reveal" key={h}>
-                  <h3>{h}</h3>
-                  <p>{p}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="sec contrata">
         <div className="wrap">
-          <div className="contrata-head">
-            <h2 className="h2">{t.packsH2}</h2>
-            <div>
-              <p>{t.whatPlain}</p>
-              <p>{t.reach}</p>
-            </div>
+          <div className="sec-head sec-head--center">
+            <p className="eyebrow">{t.whatEyebrow}</p>
+            <h2 className="h2">{t.whatH2}</h2>
+            <p className="lead">{t.whatP}</p>
+            <p className="plain">{t.whatPlain}</p>
+            <p className="reach">{t.reach}</p>
           </div>
-          <ul className="packs-list">
-            {t.packs.map(([h, p]) => (
-              <li key={h} className="reveal"><h3>{h}</h3><p>{p}</p></li>
+          <div className="what-grid">
+            {t.what.map(([h, p], i) => (
+              <article className="what-card reveal" key={h} style={{ transitionDelay: `${i * 0.08}s` }}>
+                <span className="n">0{i + 1}</span>
+                <h3>{h}</h3>
+                <p>{p}</p>
+              </article>
             ))}
-          </ul>
-          <ol className="steps">
-            {t.steps.map(([h, p]) => (
-              <li className="step reveal" key={h}><b>{h}</b><p>{p}</p></li>
+          </div>
+          <div className="packs">
+            <div className="packs-head">
+              <h3>{t.packsH2}</h3>
+              <p>{t.packsP}</p>
+            </div>
+            <ul className="packs-list">
+              {t.packs.map(([h, p]) => (
+                <li key={h} className="reveal"><b>{h}</b><span>{p}</span></li>
+              ))}
+            </ul>
+          </div>
+          <div className="steps">
+            {t.steps.map(([h, p], i) => (
+              <div className="step reveal" key={h} style={{ transitionDelay: `${i * 0.08}s` }}>
+                <b>{h}</b>
+                <p>{p}</p>
+              </div>
             ))}
-          </ol>
-          <p className="contrata-nota">{t.packsP}</p>
+          </div>
         </div>
       </section>
 
       <section className="sec zz">
         <div className="wrap">
           <div className="sec-head">
+            <p className="eyebrow">{t.zzEyebrow}</p>
             <h2 className="h2">{t.zzH2}</h2>
           </div>
           <div>
-            {FEATURED.map((s) => {
+            {FEATURED.map((s, i) => {
               const b = bySlug(s);
               return (
                 <article className="zz-row" key={s}>
                   <div className="zz-media">
-                    {/* los dos más recientes */}
-                    {videos(b).slice(-2).map((v) => (
-                      <div className="zz-phone reveal" key={v}><UgcVideo src={v} label={`${b.name}: ${b[lang].t}`} soundLabel={t.sound} /></div>
-                    ))}
+                    <div className="zz-phone reveal">
+                      <UgcVideo src={videos(b)[0]} label={`${b.name}: ${b[lang].t}`} soundLabel={t.sound} />
+                    </div>
                   </div>
                   <div className="zz-text reveal">
+                    <span className="zz-idx">0{i + 1} / 0{FEATURED.length}</span>
                     <Mark slug={s} />
+                    <span className="chip">{CATS[b.cat][lang]}</span>
                     <h3>{b[lang].t}</h3>
                     <p>{b[lang].p}</p>
                     <Link href={brandPath(s, lang)} className="link-arrow">{t.zzLink} · {b.name} →</Link>
@@ -175,7 +199,7 @@ export function Home({ lang }) {
               );
             })}
           </div>
-          <div style={{ marginTop: 'clamp(50px, 6vw, 90px)' }}>
+          <div style={{ textAlign: 'center', marginTop: 50 }}>
             <Link href={ROUTES.portfolio[lang]} className="btn btn--dark"><span>{t.heroCta}</span></Link>
           </div>
         </div>
@@ -184,16 +208,19 @@ export function Home({ lang }) {
       <section className="sec">
         <div className="wrap about-grid">
           <div className="about-photos reveal">
-            <Foto n="flash-blanco" sizes="(max-width: 820px) 46vw, 24vw" />
-            <Foto n="pelo-2" sizes="(max-width: 820px) 46vw, 24vw" />
+            <img src="/fotos/foto-4.avif" alt="Mahola" loading="lazy" />
+            <img src="/fotos/foto-12.avif" alt="Mahola" loading="lazy" />
           </div>
           <div>
-            <h2 className="h2">{t.aboutH2}</h2>
+            <p className="eyebrow">{t.aboutEyebrow}</p>
+            <h2 className="h2" style={{ marginTop: 16 }}>{t.aboutH2}</h2>
             <p className="lead">{t.aboutP}</p>
             <Link href={ROUTES.about[lang]} className="link-arrow">{t.aboutLink} →</Link>
           </div>
         </div>
       </section>
+
+      </div>
 
       <Cta lang={lang} />
     </>
@@ -214,7 +241,7 @@ export function Portfolio({ lang }) {
           mainEntity: { '@type': 'ItemList', itemListElement: BRANDS.flatMap((b) => videoLd(b, lang)).map((v, i) => ({ '@type': 'ListItem', position: i + 1, item: v })) },
         }}
       />
-      <div className="wrap">
+      <div className="wrap portfolio">
         <header className="page-head">
           <h1>{t.portfolioH1}</h1>
           <p className="lead">{t.portfolioP}</p>
@@ -222,7 +249,7 @@ export function Portfolio({ lang }) {
         <section className="picks">
           <h2 className="picks-h">{t.picksH2}</h2>
           <div className="picks-row">
-            {[['shein', 2], ['sheglam', 3], ['mugler', 0], ['cerave', 0]].map(([slug, i]) => {
+            {[['sheglam', 3], ['cerave', 0], ['shein', 0], ['mugler', 0]].map(([slug, i]) => {
               const b = bySlug(slug);
               return (
                 <div className="pick" key={slug}>
@@ -247,8 +274,8 @@ export function Portfolio({ lang }) {
             <h2 className="h2">{t.propiosH2}</h2>
             <div><p>{t.propiosP}</p></div>
           </div>
-          <div className="wall wall--propios">
-            {PROPIOS.map((b) => <Tile key={b.slug} b={b} lang={lang} />)}
+          <div className="discos">
+            {PROPIOS.map((b, i) => <Circulo key={b.slug} b={b} i={i} lang={lang} />)}
           </div>
         </div>
       </section>

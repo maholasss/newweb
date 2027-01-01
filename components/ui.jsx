@@ -123,7 +123,22 @@ export function Cta({ lang }) {
   );
 }
 
-// Ficha de marca en el portfolio: la portada de su primer vídeo y el nombre
+// Tonos de los círculos del portfolio
+const TINTS = ['#f0dad5', '#f3ebe6', '#e8b4ac', '#f7e7e2', '#eddcd6', '#f3d9d3'];
+
+// Marca en el portfolio: un círculo con su logo
+export function Circulo({ b, i, lang }) {
+  const t = T[lang];
+  return (
+    <Link href={brandPath(b.slug, lang)} className="disco" style={{ '--tint': TINTS[i % TINTS.length] }} aria-label={`${b.name}: ${b[lang].t}`}>
+      <span className="disco-fondo"><Mark slug={b.slug} /></span>
+      <span className="disco-name">{b.name}</span>
+      <span className="disco-cat">{CATS[b.cat][lang]} · {b.d.length} {b.d.length > 1 ? t.videos : t.video}</span>
+    </Link>
+  );
+}
+
+// Ficha de marca con foto (otras marcas): la portada de su primer vídeo y el nombre
 export function Tile({ b, lang }) {
   const t = T[lang];
   return (

@@ -1,5 +1,6 @@
 import { Bodoni_Moda, Jost } from 'next/font/google';
 import '../globals.css';
+import '../inicio.css';
 import Reveal from '@/components/Reveal';
 import Active from '@/components/Active';
 import { SITE } from '@/lib/site';
