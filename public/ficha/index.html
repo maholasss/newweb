@@ -125,38 +125,20 @@
 <div class="wrap" id="ficha" hidden>
   <header class="top">
     <p class="kicker">Para maholas.com</p>
-    <h1>Hola, Mahola. Esto es lo que falta</h1>
-    <p>Escribe aquí o pega links, lo que te sea más cómodo. Se guarda solo, así que puedes salir y seguir otro día con este mismo enlace. Lo que no sepas, déjalo en blanco.</p>
+    <h1>Tu web ya está. Falta esto</h1>
+    <p>Con lo que rellenaste ya está publicada en maholas.com. Solo me faltan los datos de las marcas nuevas que mandaste en vídeo. Se guarda solo y lo que no sepas, déjalo en blanco.</p>
     <div class="status" role="status"><span class="dot" id="dot"></span><span id="statusText">Cargando…</span></div>
   </header>
 
-  <section class="links">
-    <h2>Manda links</h2>
-    <p class="hint">Sube las cosas a Google Drive o iCloud y pega aquí el link, uno por línea. Comprueba que lo pueda abrir cualquiera que tenga el enlace.</p>
-    <div class="fields" id="links"></div>
-  </section>
-
   <section>
-    <h2>Tu Sobre mí</h2>
-    <p class="hint">Voy a rehacer esta página. Escríbelo como se lo contarías a una amiga, ya lo ordeno yo.</p>
-    <div class="fields" id="sobre"></div>
-  </section>
-
-  <section>
-    <h2>Tus números</h2>
-    <p class="hint">Es lo primero que mira una marca. Si has mandado las capturas arriba, sáltate esto.</p>
-    <div class="fields two" id="numeros"></div>
-  </section>
-
-  <section>
-    <h2>Marca por marca</h2>
-    <p class="hint">Empieza por las que más te gusten. Con una frase tuya y un dato ya mejora mucho su página.</p>
+    <h2>Las marcas nuevas</h2>
+    <p class="hint">Toca cada una para abrirla.</p>
     <div id="brands"></div>
   </section>
 
   <section>
-    <h2>Algo más</h2>
-    <div class="fields" id="extra"></div>
+    <h2>Preguntas sueltas</h2>
+    <div class="fields" id="sueltas"></div>
   </section>
 </div>
 
@@ -172,58 +154,23 @@
   const $ = (id) => document.getElementById(id);
 
   // [clave, pregunta, ayuda, ejemplo, grande]
-  const LINKS = [
-    ['l_fotos', 'Fotos tuyas para el Sobre mí', 'Entre 6 y 10, en buena calidad: retratos, bailando, grabando en casa.', 'https://drive.google.com/…', 1],
-    ['l_videos', 'Vídeos que no están en la web', 'Di de qué marca es cada uno.', '', 1],
-    ['l_stats', 'Capturas de tus estadísticas', 'Instagram y TikTok, últimos 30 días: visitas, edad, mujeres y hombres, países.', '', 1],
-    ['l_opiniones', 'Capturas de marcas contentas contigo', 'Mensajes o correos donde digan que les ha gustado tu trabajo.', '', 1],
-    ['l_otros', 'Cualquier otro link', '', '', 1],
-  ];
-  const SOBRE = [
-    ['g_historia', 'Cómo empezaste', 'Qué pasó en 2019 para que te pusieras a grabar.', '', 1],
-    ['g_danza', 'Tu vida en la danza', 'Estilos, dónde te formaste, cuántos años, en qué has actuado.', '', 1],
-    ['g_proceso', 'Qué haces desde que te llega un producto hasta que entregas el vídeo', '', '', 1],
-    ['g_favorita', 'Tu campaña favorita', 'Cuál y por qué.', '', 1],
-    ['g_define', 'Qué te diferencia de otras creadoras', '', '', 1],
-    ['g_no', 'Qué no haces', 'Productos o formatos que no aceptas.', '', 1],
-    ['g_personal', 'Algo tuyo que no sea trabajo', 'Lo que te gusta, una manía, lo que sea que te haga reconocible.', '', 1],
-    ['g_referencias', 'Webs que te gusten para tu Sobre mí', 'Pega los links.', '', 1],
-  ];
-  const NUMEROS = [
-    ['n_ig', 'Seguidores en Instagram', '', '', 0],
-    ['n_tt', 'Seguidores en TikTok', '', '', 0],
-    ['n_ig_visitas', 'Visitas normales de un reel', '', '', 0],
-    ['n_tt_visitas', 'Visitas normales de un TikTok', '', '', 0],
-    ['n_publico', 'Quién te sigue', 'Edad y cuántas son mujeres.', '18 a 34, 85% mujeres', 0],
-    ['n_paises', 'De qué países', '', 'España, México…', 0],
-    ['g_tarifa', 'Precio desde el que trabajas', 'Solo si quieres que salga en la web.', '', 0],
-  ];
-  const EXTRA = [
-    ['e_opiniones', 'Opiniones de marcas', 'Quién lo dijo, de qué marca y la frase. Solo si les parece bien que salga con su nombre.', '', 1],
-    ['e_marcas_nuevas', 'Marcas que faltan en la web', '', '', 1],
-    ['e_notas', 'Lo que quieras cambiar o añadir', '', '', 1],
+  const SUELTAS = [
+    ['n_paises_top', 'De qué países te siguen', 'En la ficha y en tu media kit salen países distintos. Mira en Instagram, Estadísticas, Seguidores totales, y pon los cinco primeros con su porcentaje.', '', 1],
+    ['b_loreal-paris_video_valencia', 'Qué producto usas en el vídeo de tu cita por Valencia', 'El de L\'Oréal Paris, con el top marrón y el spray delante del espejo.', '', 0],
+    ['b_vichy_fav', 'Qué te gustó de la campaña de Vichy', 'Una frase tuya.', '', 1],
+    ['b_temu_fav', 'Qué te gustó de la campaña de Temu', 'Una frase tuya.', '', 1],
+    ['e_cambios', 'Qué cambiarías de la web nueva', 'Entra en maholas.com y dime lo que no te guste.', '', 1],
   ];
 
-  // Lo que ya está en la web no se vuelve a preguntar
   const BRANDS = [
-    ['huda-beauty', 'Huda Beauty'], ['cerave', 'CeraVe'], ['loreal-paris', "L'Oréal Paris"],
-    ['lancome', 'Lancôme', 'Embajadora, 4 campañas desde 2024', ['campanas', 'desde', 'tipo', 'donde']],
-    ['mugler', 'Mugler', 'Embajadora, 2 campañas desde 2025', ['campanas', 'desde', 'tipo', 'donde']],
-    ['cacharel', 'Cacharel', 'Embajadora, 1 campaña en 2025', ['campanas', 'desde', 'tipo', 'donde']],
-    ['shein', 'SHEIN', 'Influencer de la marca, 20 campañas desde 2026', ['campanas', 'desde', 'tipo', 'donde']],
-    ['cosrx', 'COSRX', 'Canje, 2 campañas desde 2025', ['campanas', 'desde', 'tipo', 'donde']],
-    ['nyx', 'NYX', 'Desde 2026', ['desde']],
-    ['vichy', 'Vichy'], ['garnier', 'Garnier'], ['la-roche-posay', 'La Roche-Posay'],
-    ['maybelline', 'Maybelline'], ['kiehls', "Kiehl's"], ['essie', 'Essie'], ['azzaro', 'Azzaro'],
-    ['pantene', 'Pantene'], ['tresemme', 'TRESemmé'], ['nyk1', 'NYK1'], ['esgir', 'Esgir'],
-    ['glocolens', 'Glocolens'], ['rena-chris', 'Rena Chris'], ['yesstyle', 'YesStyle'],
-    ['cossy-island', 'Cossy Island'], ['mooslover', 'Moonslover'], ['prozis', 'Prozis'],
-    ['temu', 'Temu'], ['meoki', 'Meoki'],
+    ['sheglam', 'SHEGLAM'], ['kerastase', 'Kérastase'], ['lorealistar', "Lorealistar by L'Oréal"],
+    ['loreal-men-expert', "L'Oréal Men Expert"], ['medicube', 'Medicube'], ['noor-skinlab', 'Noor Skinlab'],
+    ['nala', 'Nala'], ['fluff', 'Fluff'],
   ];
   const BFIELDS = [
     ['campanas', 'Cuántas campañas', '', '', 0],
     ['desde', 'Desde qué año', '', '', 0],
-    ['tipo', 'Cómo fue', '', ['Pagada', 'Canje', 'Embajadora', 'Afiliada'], 0],
+    ['tipo', 'Cómo fue', '', ['Pagada', 'Canje', 'Embajadora', 'Afiliada', 'No fue campaña, lo hice yo'], 0],
     ['donde', 'Dónde se publicó', '', ['En mi perfil', 'Lo usó la marca', 'Las dos cosas'], 0],
     ['fav', 'Qué te gustó de esta campaña', 'Una frase tuya.', '', 1],
     ['resultado', 'Qué tal funcionó', 'Visitas, ventas, lo que te dijeron.', '', 1],
@@ -312,9 +259,7 @@
   }
 
   function pintar() {
-    [['links', LINKS], ['sobre', SOBRE], ['numeros', NUMEROS], ['extra', EXTRA]].forEach(([id, campos]) => {
-      campos.forEach((c) => $(id).appendChild(campo(c)));
-    });
+    SUELTAS.forEach((c) => $('sueltas').appendChild(campo(c)));
     BRANDS.forEach(([slug, nombre, sabido, fuera = []]) => {
       const campos = BFIELDS.filter((f) => !fuera.includes(f[0])).map((f) => ['b_' + slug + '_' + f[0], ...f.slice(1)]);
       const d = document.createElement('details');
@@ -383,7 +328,7 @@
     pintar();
     $('ficha').hidden = false;
     $('barra').hidden = false;
-    estado(Object.values(datos).some(Boolean) ? 'Seguimos donde lo dejaste' : 'Se guarda solo', 'on');
+    estado('Se guarda solo', 'on');
     guardar();
   })();
 </script>
